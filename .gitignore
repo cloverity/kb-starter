@@ -1,0 +1,28 @@
+# Source documents — per-machine, never versioned.
+# The negations keep the empty directory skeleton in git, contents out.
+kb/raw/*
+!kb/raw/*/
+kb/raw/*/*
+!kb/raw/*/.gitkeep
+
+# Image assets — per-machine (drop these three lines if you want them in git)
+kb/images/*
+!kb/images/.gitkeep
+
+# Scheduled-lint output stream (reports themselves ARE versioned)
+kb/reports/_scheduled.log
+
+# Obsidian per-device UI config
+.obsidian/
+
+# Local Claude Code overrides
+.claude/settings.local.json
+
+# OS / editor noise
+.DS_Store
+*.swp
+.idea/
+
+# Secrets
+.env
+.env.*

@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  Weekly automated /lint for this KB (macOS launchd, per-user agent).
+
+  Install:
+    1. Copy to ~/Library/LaunchAgents/com.example.kb-lint.plist
+    2. Replace EVERY /absolute/path/to/... below with real absolute paths.
+       - the KB directory
+       - the claude binary: run `which claude` and paste the FULL result
+    3. launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.example.kb-lint.plist
+
+  Test without waiting for Friday:
+    launchctl kickstart gui/$(id -u)/com.example.kb-lint
+    tail -f /absolute/path/to/your-kb/kb/reports/_scheduled.log
+
+  Remove:
+    launchctl bootout gui/$(id -u) ~/Library/LaunchAgents/com.example.kb-lint.plist
+    rm ~/Library/LaunchAgents/com.example.kb-lint.plist
+
+  PATH WARNING — the most common failure. launchd does not load your shell
+  profile, so ~/.local/bin (and Homebrew paths) are NOT in PATH. `/usr/bin/env
+  claude` fails with "No such file or directory". Always hardcode the absolute
+  path to the claude binary.
+
+  If a permission prompt blocks the headless run, switch
+  --permission-mode acceptEdits to --permission-mode bypassPermissions,
+  then bootout + bootstrap again for the change to take effect.
+-->
+<plist version="1.0">
+<dict>
+    <key>Label</key>
+    <string>com.example.kb-lint</string>
+
+    <key>ProgramArguments</key>
+    <array>
+        <string>/bin/zsh</string>
+        <string>-l</string>
+        <string>-c</string>
+        <string>cd /absolute/path/to/your-kb &amp;&amp; /absolute/path/to/claude -p "/lint" --permission-mode acceptEdits 2&gt;&amp;1 | tee -a kb/reports/_scheduled.log</string>
+    </array>
+
+    <!-- Weekday 5 = Friday, 17:00 -->
+    <key>StartCalendarInterval</key>
+    <dict>
+        <key>Weekday</key>
+        <integer>5</integer>
+        <key>Hour</key>
+        <integer>17</integer>
+        <key>Minute</key>
+        <integer>0</integer>
+    </dict>
+
+    <key>StandardOutPath</key>
+    <string>/tmp/com.example.kb-lint.out</string>
+    <key>StandardErrorPath</key>
+    <string>/tmp/com.example.kb-lint.err</string>
+
+    <key>RunAtLoad</key>
+    <false/>
+</dict>
+</plist>
