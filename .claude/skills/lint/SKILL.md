@@ -7,7 +7,7 @@ You are running the **Lint** workflow for the <Company> KB.
 
 ## Checks (kb/AGENTS.md §4.3)
 
-Run all 12 checks and produce a structured report. Each check is typed **structural**
+Run every check in the §4.3 table and produce a structured report. Each check is typed **structural**
 (never acknowledgeable) or **advisory** (acknowledgeable via `kb/lint-ack.md`):
 
 1. **Contradictions** between pages about the same entity — structural

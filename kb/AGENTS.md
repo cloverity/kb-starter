@@ -1,6 +1,6 @@
 # AGENTS.md — KB Schema & Workflows for LLM Agents
 
-This file is the contract between the human (who curates sources and reads) and the LLM agent (who writes and maintains this KB). Read it fully before any Ingest, Lint, or Bootstrap operation.
+This file is the contract between the human (who curates sources and reads) and the LLM agent (who writes and maintains this KB). Read it fully before any Ingest, Query, Lint, Maintain, or Bootstrap operation.
 
 ---
 
