@@ -9,7 +9,7 @@ Format — every entry starts with a parseable header line:
 ## [DD-MM-YYYY] <type> | <one-line summary>
 ```
 
-`<type>` is one of: `ingest` · `decision` · `lint` · `refactor` · `note`.
+`<type>` is one of: `ingest` · `decision` · `lint` · `maintain` · `refactor` · `note`.
 Newest entries go at the top. Body lines are free-form, but ingest entries
 should carry `Source:`, `Touched:` and `Notes:`.
 
