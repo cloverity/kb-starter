@@ -415,6 +415,11 @@ Every check is typed **structural** or **advisory**, and declares whether §4.5 
 | 11 | **Missing classification** — a page quoting `raw/` with no `classification:` | structural | no |
 | 12 | **Stale candidates** — `items.md` rows untouched for 90+ days | advisory | no |
 
+- **The two columns are independent axes.** Type answers "how bad is this?"; auto-fixable
+  answers "can a rule repair it without judgement?" A structural finding may well be
+  auto-fixable — checks 4, 6 and 9 are — and an advisory one may need a human. Do not read
+  `structural` as "only a human can fix this", or the deterministic repairs §4.5 is capable
+  of stop being applied to the findings that matter most.
 - **Structural findings can never be acknowledged away.** They mean the KB is wrong, not
   merely untidy.
 - **Advisory findings can be acknowledged** in `kb/lint-ack.md`, as `check-name` (all pages)
