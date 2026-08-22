@@ -45,7 +45,7 @@ claude
 | Де замінити `<Company>` | Що саме |
 |---|---|
 | `CLAUDE.md` | заголовок і перше речення |
-| `kb/AGENTS.md` | §1 Purpose |
+| `kb/AGENTS.md` | §1 Purpose **і** рядок `**Parties:**` у шаблоні контракту §3.3 |
 | `.claude/skills/*/SKILL.md` | по одному рядку в кожному з семи скілів |
 | `launchd/com.example.kb-lint.plist.example` | `Label` та абсолютні шляхи (якщо ставите розклад) |
 

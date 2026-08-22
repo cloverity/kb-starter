@@ -23,26 +23,41 @@ Input hint: $ARGUMENTS
    recompute the body sha256 and compare with `body_hash`. Mismatch ⇒ do NOT overwrite;
    report `deferred: manual-edit — <path>` and offer the change as a diff. An absent or
    empty `body_hash` means "never hashed", NOT "hand-edited". Re-sync the hash on every
-   body you legitimately rewrite.
-5. Apply edits using §3 page templates exactly, including the §3.0 frontmatter
+   body you legitimately rewrite — **and only on those**; a hash that was already
+   mismatched belongs to the human, not to this run.
+5. **Read `kb/rejections.md` for every page you are about to draft, before drafting it**
+   (§4.1 step 5). An `open` row's reason and rejected body are inputs to this draft — a
+   rejection nobody reads produces the same draft again. A page with an `escalated` row is
+   not re-drafted until I clear it.
+6. Apply edits using §3 page templates exactly, including the §3.0 frontmatter
    (`generated`, `body_hash`, `sources`, `classification`, `aliases`, `alias_denials`).
-6. Cite every claim via `[[raw/...]]`.
-7. **A named reference that doesn't earn a page goes to `kb/items.md` as a `weak-ref` row**
+7. Cite every claim via `[[raw/...]]`.
+8. **A named reference that doesn't earn a page goes to `kb/items.md` as a `weak-ref` row**
    — never dropped, never turned into a one-line stub. Two pages sharing an alias produce a
    `merge-candidate` row, never a merge.
-8. **Check `alias_denials:` before writing any alias** — a human's removal must survive the
+9. **Check `alias_denials:` before writing any alias** — a human's removal must survive the
    next ingest.
-9. **Annotate uncertainty inline** with `<!-- kb-auto: single-source | unverified |
-   contradicted | source-degraded — ... -->`. Categorical only, never a confidence number.
-10. **Quoting `raw/` verbatim is default-deny.** No `classification:` on the target page ⇒
-    stop and ask. Never fall back to permissive.
-11. **`raw/` is immutable** — never edit, rename or re-date a source in place.
-12. Update `kb/index.md` for new entities, writing **only inside the
-    `<!-- kb:generated:start ... -->` blocks**.
-13. Append to `kb/log.md`: `## [DD-MM-YYYY] ingest | <summary>`.
-14. End with `git diff --stat` plus a summary listing, separately: pages written,
-    `items.md` rows added, and anything `deferred: manual-edit`. Wait for my approval
-    before committing.
+10. **Annotate uncertainty inline** with `<!-- kb-auto: single-source | unverified |
+    contradicted | source-degraded — ... -->`. Categorical only, never a confidence number.
+11. **Quoting `raw/` verbatim is default-deny.** No `classification:` on the target page ⇒
+    stop and ask. Never fall back to permissive. What each level permits is the table in
+    §3.0 — read it rather than guessing from the word.
+12. **`raw/` is immutable** — never edit, rename or re-date a source in place.
+13. Update `kb/index.md` for new entities, writing **only inside the
+    `<!-- kb:generated:start ... -->` blocks**. The `index-flags` block is not yours —
+    `/maintain` derives it (§4.5 repair 5).
+14. **Close the gaps this source filled** (§4.1 step 8): scan `kb/gaps.md` for rows the
+    pages you just wrote now answer, delete them, and name them in the log entry. A ledger
+    that only grows stops being read.
+15. Append to `kb/log.md`: `## [DD-MM-YYYY] ingest | <summary>`.
+16. End with `git diff --stat` plus a summary listing, separately: pages written,
+    `items.md` rows added, `gaps.md` rows closed, and anything `deferred: manual-edit`.
+    Wait for my approval before committing.
+17. **If I reject a draft, record it in `kb/rejections.md` before re-attempting** (§4.1
+    step 11): date, page, my reason, the rejected body (path or excerpt), `status: open`.
+    Nothing else writes that file — an unrecorded rejection is one the next pass cannot
+    learn from and the three-strike circuit breaker can never count. On my approval of a
+    later draft, set that page's rows to `resolved`.
 
 ## Current state
 
@@ -54,6 +69,12 @@ Files in raw/ (not in git):
 
 Candidate ledger (tail):
 !`tail -15 "${CLAUDE_PROJECT_DIR:-.}/kb/items.md" 2>/dev/null || echo "(no items ledger)"`
+
+Rejections (tail) — read before drafting any page listed here:
+!`tail -15 "${CLAUDE_PROJECT_DIR:-.}/kb/rejections.md" 2>/dev/null || echo "(no rejections ledger)"`
+
+Open gaps (tail) — close the rows this source fills:
+!`tail -12 "${CLAUDE_PROJECT_DIR:-.}/kb/gaps.md" 2>/dev/null || echo "(no gaps ledger)"`
 
 Git status:
 !`git -C "${CLAUDE_PROJECT_DIR:-.}" status --short 2>/dev/null`

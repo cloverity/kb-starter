@@ -19,8 +19,12 @@ Topic: $ARGUMENTS
    `single-source-demand` if the answer rested on a one-source page, `repeat-weak` if the
    same question landed on a thin page again. Bump the count and `last asked` on an
    existing row instead of duplicating it. Informational only — it never blocks the answer.
-7. Prefer pages that aren't drafts or HITL-blocked; note `sources: 1` pages and any
-   `<!-- kb-auto: ... -->` markers on what you relied on, so I know how far to trust it.
+7. **Weigh a page by what its frontmatter and markers say about it**, and tell me: prefer
+   pages with more than one source, treat `sources: 0` stubs (§4.5 repair 3) as pointers
+   rather than evidence, and name every `sources: 1` page and every
+   `<!-- kb-auto: single-source | unverified | contradicted | source-degraded -->` marker
+   you relied on. A synthesis that hides how thin its inputs were gets trusted like a thick
+   one.
 8. At the end, offer to file the synthesis back into the wiki if it's valuable enough to persist.
 
 ## Known gaps

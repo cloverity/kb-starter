@@ -61,6 +61,11 @@ _(empty)_
 
 _(renewals within 30 days, open contradictions, anything needing a human)_
 
+Derived, not authored: `/maintain` refreshes this block (`kb/AGENTS.md` §4.5 repair 5)
+from three deterministic inputs — contracts renewing within 30 days, `rejections.md` rows
+with `status: escalated`, and open contradictions from lint check 1. Nothing in it is
+written by hand or by judgement, so a refresh is idempotent and loses nothing.
+
 <!-- kb:generated:start name="index-flags" -->
 _(empty)_
 <!-- kb:generated:end -->

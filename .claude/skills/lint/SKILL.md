@@ -13,13 +13,17 @@ Run all 12 checks and produce a structured report. Each check is typed **structu
 1. **Contradictions** between pages about the same entity — structural
 2. **Stale people** (no mention in log.md 60+ days, status still `active`) — advisory
 3. **Expired contracts** (renewal date passed, status not updated) — structural
-4. **Upcoming renewals** (within 30 days, not flagged in index.md) — structural
+4. **Upcoming renewals** (within 30 days, not flagged in index.md) — structural,
+   auto-fixable (`/maintain` refreshes the `index-flags` block — §4.5 repair 5)
 5. **Orphan pages** (no backlinks from anywhere) — advisory
 6. **Broken `[[links]]`** (pointing to non-existent pages) — structural, auto-fixable
 7. **Missing cross-references** (entity mentioned by name but not linked) — advisory
 8. **Unsourced claims** (content with no `Sources:` section citing `[[raw/...]]`) — structural
 9. **Data gaps** (e.g., `client.md` references contract page that doesn't exist) — structural, auto-fixable
-10. **Hand-edit drift** (`generated: agent` but `body_hash` doesn't match the body) — structural
+10. **Hand-edit drift** (`generated: agent`, the page **has** a `body_hash`, and it doesn't
+    match the body) — structural. **A page with no `body_hash` is not a finding**: §3.0
+    makes the field optional, and an absent hash means "never hashed", not "hand-edited".
+    Reporting those turns an unackable structural check into permanent noise.
 11. **Missing classification** (a page quoting `raw/` with no `classification:`) — structural
 12. **Stale candidates** (`kb/items.md` rows untouched for 90+ days) — advisory
 
@@ -35,11 +39,15 @@ Two correctness rules for the scanners themselves:
 Read `kb/lint-ack.md`. A row is either `check-name` (all pages) or
 `check-name:kb/path/page.md` (one page).
 
-- **Only advisory findings can be acked.** Ignore an ack that targets a structural check
-  and report it as an invalid ack.
+- **Only advisory findings can be acked** — advisory means exactly "typed advisory in the
+  §4.3 table", not a list memorised from anywhere. Ignore an ack that targets a structural
+  check and report it as an invalid ack.
 - **Compute all counts and the health line BEFORE applying acks.** Acked findings move to
   a collapsed `<details>` "Acknowledged" section and are **still counted** in the totals.
   Acknowledging never lowers a number.
+- **Per-check heading counts are pre-ack too**, with the acked share named in the heading:
+  `#### Orphan pages (5, 2 acknowledged below)`. The printed bullets and the number then
+  never silently disagree.
 
 ## Output
 
@@ -55,7 +63,7 @@ Health: <n> open findings (<s> structural, <a> advisory) · <k> acknowledged (co
 - <finding with file path>
 
 ### Advisory (a)
-#### <check> (n)
+#### <check> (n, k acknowledged below)
 - <finding with file path>
 
 <details>

@@ -35,10 +35,12 @@ reference as `![alt](../images/<name>.ext)`. **Never reference an image from
 
 - **`kb/raw/` is immutable.** Never edit, rename, re-date or delete a source. A
   correction is a new file next to the old one.
-- **Check `body_hash` before rewriting a page body.** Mismatch means a human edited
-  it — report `deferred: manual-edit` and offer a diff, never overwrite. An absent
-  hash means "never hashed", not "hand-edited". Re-sync the hash on every body you
-  do rewrite.
+- **Check `body_hash` before touching a page body — before *any* edit, a
+  deterministic repair included.** Mismatch means a human edited it: report
+  `deferred: manual-edit`, offer a diff, and leave that page alone. An absent hash
+  means "never hashed", not "hand-edited". Re-sync the hash on every body you do
+  rewrite — **and only on those.** Re-syncing a hash that was already mismatched
+  deletes the one signal saying the page belongs to the human.
 - **Write only inside `<!-- kb:generated:start ... -->` blocks** in part-generated
   files such as `index.md`. Everything outside them is human territory.
 - **A human correction needs a tombstone to survive** — check `alias_denials:`

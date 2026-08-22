@@ -21,7 +21,7 @@ The ledgers (`items.md`, `gaps.md`, `rejections.md`, `lint-ack.md`) are agent-ma
 6. When uncertain about a fact, `grep kb/` for the term. Don't guess.
 7. Prefer updating existing pages over creating new ones.
 8. **`kb/raw/` is immutable.** Never edit, rename, re-date or delete a source — a source you can rewrite is no longer evidence.
-9. **Never overwrite a hand-edited page.** If a page's `body_hash` doesn't match its body, a human edited it: report `deferred: manual-edit` and offer a diff instead (AGENTS.md §4.1). An absent hash means "never hashed", not "hand-edited".
+9. **Never overwrite a hand-edited page — and never erase the evidence that it is one.** If a page's `body_hash` doesn't match its body, a human edited it: report `deferred: manual-edit` and offer a diff instead (AGENTS.md §4.1). Check the hash **before** editing, repairs included, and re-sync a hash only on a body you yourself just rewrote — re-syncing a pre-existing mismatch relabels the human's paragraph as agent content and the next ingest eats it. An absent hash means "never hashed", not "hand-edited".
 10. **A human correction outranks any extraction and needs a tombstone** (`alias_denials:`) — otherwise the next ingest silently re-applies what was removed.
 
 ## Quick commands (natural language triggers)

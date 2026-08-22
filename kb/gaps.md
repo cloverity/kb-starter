@@ -22,6 +22,10 @@ Rules:
 
 - **Bump the existing row** (`asked` count and `last asked`) instead of adding a
   duplicate — the count is the whole signal.
+- **A row closes when the KB gains a page that answers it.** Delete it and name it in the
+  `log.md` entry of the ingest that filled the gap (§4.1 step 8). Nothing else closes a
+  row — unmet demand stays counted. A ledger that only grows stops ranking anything and
+  is soon skipped, which costs this file its entire purpose.
 - **Informational only. This file never blocks an answer** and never gates a workflow.
 - Feeds the "what the KB does not know" section of any periodic review or digest.
 - Dates: `DD-MM-YYYY`.

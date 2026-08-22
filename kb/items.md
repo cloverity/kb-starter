@@ -22,7 +22,10 @@ Rules:
   re-running ingest dedups to one row regardless of processing order.
 - **Promotion is a human call:** enough evidence ⇒ create the page, delete the row, and
   log the promotion in `log.md`. The `maintain` workflow (§4.5) must never do this.
-- Closing a row without promoting it requires a reason in the `note` column.
+- **Closing without promoting mirrors promotion: delete the row and log the reason** in
+  `log.md` (`## [DD-MM-YYYY] note | items: closed <name> — <reason>`). This table has no
+  status column, so a row kept as "closed" is indistinguishable from an open one and lint
+  check 12 reports it stale forever. Closing is a human call, like promotion.
 - Dates: `DD-MM-YYYY`.
 
 ---

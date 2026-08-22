@@ -9,9 +9,10 @@ come back. Acknowledging is the third option.
 
 Rules:
 
-- **Only advisory checks can be acknowledged.** Structural findings — broken links,
-  missing sources, data gaps, expired contracts, hand-edit drift, missing
-  classification — can never be acked. They mean the KB is wrong, not merely untidy.
+- **Only advisory checks can be acknowledged. Structural ones are exactly the checks
+  typed `structural` in the §4.3 table** — read the table, do not work from a list
+  copied here, because a copy drifts and the first check it loses becomes ackable.
+  Structural findings mean the KB is wrong, not merely untidy.
 - Scope is either `check-name` (every page) or `check-name:kb/path/page.md` (one page).
 - **Acks are display-only. Counts and the health line are computed BEFORE acks are
   applied.** An acked finding moves to the report's collapsed "Acknowledged" section

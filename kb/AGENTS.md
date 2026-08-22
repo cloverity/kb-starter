@@ -83,7 +83,18 @@ Why each field exists — none of them are decoration:
 - `sources` — a *reading* agent must be able to judge how far to trust a page without
   opening its sources. `sources: 1` means "one witness"; a briefing can filter on it.
 - `classification` — quoting `raw/` verbatim is default-deny (§4.1 step 5). No
-  classification, no quoting.
+  classification, no quoting. What each level actually permits — an enum with no semantics
+  has two readings, and the permissive one leaks contract rates into a digest:
+
+  | level | verbatim quoting from `raw/` onto this page | may this body leave the KB (digest, export, email, published page)? |
+  |---|---|---|
+  | `public` | yes | yes |
+  | `internal` | yes | inside the company only — never to a client or a third party |
+  | `confidential` | only the terms the page exists to record (dates, scope, obligations) — never rates, prices, bank details or personal identifiers | no; summarise instead, naming no figures |
+  | `restricted` | no — paraphrase only, and cite the source | no, in any form |
+
+  The **target page's** level governs, not the source's. A body assembled from several
+  pages carries the strictest level among them.
 - `aliases` / `alias_denials` — deterministic link repair (§4.5) and denial tombstones
   (§4.1 step 6).
 
@@ -301,8 +312,14 @@ Triggered by: "file this", or dropping a file into `raw/`.
      in the KB look hand-edited and stops ingest dead.
    - **Every write that legitimately rewrites a body re-syncs `body_hash` in the same
      edit** — auto-fixes from §4.5 included. A rewrite that forgets the hash marks its own
-     page hand-edited forever.
+     page hand-edited forever. The converse is just as binding: **re-sync only a body you
+     just wrote.** Touching a hash that was already mismatched when the run began deletes
+     the human's do-not-overwrite signal, and no workflow may do it (§4.5).
 5. **Compile:**
+   - **Read `rejections.md` for every page you are about to draft, before drafting it.** If
+     that page has an `open` or `escalated` row, the reason and the rejected body are inputs
+     to this draft — a rejection nobody reads produces the same draft again. A page with an
+     `escalated` row is not re-drafted at all until the human clears it.
    - Create or update relevant wiki pages (expect 5–15 files touched per source).
    - Each claim cites the source via `[[raw/...]]`.
    - Use the templates in §3, including the §3.0 frontmatter.
@@ -332,16 +349,25 @@ Triggered by: "file this", or dropping a file into `raw/`.
      produce a `merge-candidate` row in `kb/items.md` — a human decides, not the ingest.
 7. **Update `index.md`** if new entities were introduced — writing only inside the generated
    blocks (§6), never over the human's notes around them.
-8. **Append to `log.md`** with:
+8. **Close the gaps this source filled.** Scan `gaps.md` for rows the pages you just wrote
+   now answer; delete each such row and name it in the `log.md` entry (§6, `gaps.md`).
+   A ledger that only ever grows is read once and then never again, and the backlog it was
+   built to rank becomes noise.
+9. **Append to `log.md`** with:
    ```
    ## [DD-MM-YYYY] ingest | <one-line summary>
    Source: [[raw/...]]
    Touched: [[people/x]], [[clients/y]], [[contracts/z]]
    Notes: <any open questions or flags>
    ```
-9. **Show the diff** and wait for human approval before suggesting a commit. The run summary
-   lists separately: pages written, `items.md` rows added, and everything
-   `deferred: manual-edit`.
+10. **Show the diff** and wait for human approval before suggesting a commit. The run summary
+    lists separately: pages written, `items.md` rows added, `gaps.md` rows closed, and
+    everything `deferred: manual-edit`.
+11. **On rejection, record it.** If the human rejects a page's draft, add a row to
+    `rejections.md` — date, page, reason, the rejected body (path or excerpt), `status: open`
+    — before re-attempting anything. Nothing else writes that file, so a rejection that goes
+    unrecorded is a rejection the next pass cannot learn from and the circuit breaker
+    (§6) can never count.
 
 ### 4.2 Query (answer from the wiki)
 
@@ -379,13 +405,13 @@ Every check is typed **structural** or **advisory**, and declares whether §4.5 
 | 1 | **Contradictions** — two pages stating different facts about the same entity | structural | no |
 | 2 | **Stale people** — in `people/`, no mention in `log.md` for 60+ days, status still `active` | advisory | no |
 | 3 | **Expired contracts** — renewal date passed; does `status` reflect it? | structural | no |
-| 4 | **Upcoming renewals** — within 30 days; flagged in `index.md`? | structural | no |
+| 4 | **Upcoming renewals** — within 30 days; flagged in `index.md`? | structural | yes (`index-flags` refresh, §4.5 repair 5) |
 | 5 | **Orphan pages** — no backlinks from any other page | advisory | no |
 | 6 | **Broken links** — `[[...]]` pointing at a page that does not exist | structural | yes (via `aliases:`) |
 | 7 | **Missing cross-references** — page A names entity B but doesn't link `[[B]]` | advisory | no |
 | 8 | **Unsourced claims** — content with no `Sources:` section citing `[[raw/...]]` | structural | no |
 | 9 | **Data gaps** — a page references an entity that has no page | structural | yes (stub) |
-| 10 | **Hand-edit drift** — `generated: agent` but `body_hash` does not match the body | structural | no |
+| 10 | **Hand-edit drift** — `generated: agent`, the page *has* a `body_hash`, and it does not match the body. An absent hash is "never hashed" (§3.0) and is **not** a finding | structural | no |
 | 11 | **Missing classification** — a page quoting `raw/` with no `classification:` | structural | no |
 | 12 | **Stale candidates** — `items.md` rows untouched for 90+ days | advisory | no |
 
@@ -397,6 +423,9 @@ Every check is typed **structural** or **advisory**, and declares whether §4.5 
   applied.** An acked finding moves to a collapsed "Acknowledged" section of the report and
   is still counted there. **Acknowledging never flatters the report** — the moment it does,
   the ack list becomes the place findings go to die, and the whole report stops being read.
+- **A per-check heading count is the pre-ack total too**, with the acked share named in the
+  heading — `#### Orphan pages (5, 2 acknowledged below)` — so the printed bullets and the
+  number never silently disagree.
 
 Two correctness rules for the scanners themselves, both of them bugs before they were rules:
 
@@ -424,7 +453,7 @@ Health: <n> open findings (<s> structural, <a> advisory) · <k> acknowledged (co
 
 ### Advisory (a)
 
-#### Orphan pages (5)
+#### Orphan pages (5, 2 acknowledged below)
 - ...
 
 <details>
@@ -454,6 +483,16 @@ Lint reports, maintain repairs, and they are deliberately two workflows: a repor
 accumulates small breakage nobody ever clears, while a repairer that is allowed to use
 judgement quietly destroys information.
 
+**Check `body_hash` BEFORE touching a page — this rule outranks every repair below.**
+Recompute the body sha256 and compare it with `body_hash` *first*, on every page a repair
+would edit. **Mismatch ⇒ skip the page entirely** and report it as
+`deferred: manual-edit — <path>`; repair nothing on it, and above all do not re-sync its
+hash. That mismatch is the human's only signal that the page is hand-edited. A run that
+fixes a link on such a page and then re-syncs the hash erases the signal, relabels the
+human's paragraph as agent content, and the next ingest overwrites it — the repair costs
+more than the broken link it fixed. An absent or empty `body_hash` is "never hashed", not
+"hand-edited": the page is repairable, and the repair sets the hash.
+
 **Maintain performs only deterministic, auditable repairs** — each one a rule a human could
 have applied by hand and verified in the diff:
 
@@ -462,8 +501,12 @@ have applied by hand and verified in the diff:
 2. Normalise link form to `[[canonical/path|Surface form]]`.
 3. Create a stub for a link target that check 9 says should exist: frontmatter,
    `sources: 0`, the backlink, and nothing invented.
-4. Re-sync `body_hash` after a legitimate rewrite (§4.1 step 4).
-5. Drop `kb/lint-ack.md` entries whose target page no longer exists.
+4. Re-sync `body_hash` **only on a body this run itself rewrote**, in the same edit
+   (§4.1 step 4). Never on a hash that was already desynced when the run started — that is
+   hand-edit drift, it is a structural lint finding for a human, and "fixing" it is how the
+   protection gets erased. If you did not write the body, you do not touch its hash.
+5. Refresh the `index-flags` generated block in `index.md` (§6) from its declared inputs.
+6. Drop `kb/lint-ack.md` entries whose target page no longer exists.
 
 **Always `--dry-run` first: show the full diff, apply only after approval.**
 
@@ -473,7 +516,7 @@ it silently is exactly how a KB loses information it cannot get back:
 - merging two pages (aliases are weak evidence, never merge authority — §7);
 - rewriting, reordering or "improving" prose;
 - resolving a contradiction between two pages;
-- promoting, closing or rewriting rows in `kb/items.md`;
+- promoting, closing or rewriting rows in `kb/items.md`, `kb/gaps.md` or `kb/rejections.md` (the only ledger row maintain may remove is repair 6);
 - deciding or changing a `classification:`;
 - touching anything under `raw/`.
 
@@ -509,6 +552,11 @@ markdown, visible in the editor and to every agent that later reads the page:
 - **One strip rule, applied in one place.** Annotations are removed from any body that
   leaves the KB — a digest, a report, an email, a published page. Strip them in more than
   one place and one of those copies will eventually leak them.
+- **That one place is the export step of the workflow that emits the body**, immediately
+  before it is written out or handed over — in this template, `/digest` (its save step) and
+  any report or message assembled from page bodies. A new export path calls this same rule
+  at its own export step; it never re-implements stripping earlier in the pipeline, and it
+  never strips inside the KB, where the markers are the point.
 
 ---
 
@@ -540,6 +588,18 @@ verbatim.** A block that does not exist yet is appended, never inferred. Without
 markers, one regeneration of `index.md` eats the routing notes a human added to it — and
 nobody notices until the day they need them.
 
+**The `index-flags` block is derived, and §4.5 owns it** (repair 5). Its inputs are exactly
+three, all of them deterministic and all of them living elsewhere:
+
+- contracts whose `Renewal date:` falls within the next 30 days (lint check 4);
+- `rejections.md` rows with `status: escalated`;
+- contradictions reported by lint check 1 that are still open.
+
+Nothing is authored into this block by hand or by judgement, so refreshing it is idempotent
+and loses nothing. Time — not ingest — is what makes a renewal fall due, so an ingest-only
+owner would leave check 4 permanently unresolvable: nobody may edit inside a generated
+block by hand, and lint only reports.
+
 ### `items.md` — candidate ledger
 
 Named references that are real but do not yet deserve a page. Three distinct kinds of
@@ -555,10 +615,14 @@ Row format: `kind | name | seen in | first seen | last seen | note`.
 
 - A `merge-candidate`'s key is the **normalised pair, sorted alphabetically**, so re-running
   ingest dedups to a single row regardless of the order sources were processed in.
-- **Advisory and regenerable — never hand-curated like a wiki page.** Either promote a row
-  or close it with a reason.
+- **Advisory and regenerable — never hand-curated like a wiki page.** Every row ends one of
+  two ways, and both delete it.
 - **Promotion:** once a row has accumulated enough evidence, create the page, delete the
   row, and log the promotion in `log.md`. Promotion is a human call — §4.5 must not do it.
+- **Closing without promotion mirrors it: delete the row, and log the reason in `log.md`**
+  (`## [DD-MM-YYYY] note | items: closed <name> — <reason>`). There is no status column, so
+  a "closed" row left in the table is indistinguishable from an open one and lint check 12
+  reports it as stale forever. Closing is a human call too.
 
 ### `gaps.md` — demand vs coverage
 
@@ -569,6 +633,11 @@ What the KB was asked and could not answer well, written by §4.2. Row kinds: `z
 Informational only — it never blocks an answer. Its job is to turn "the KB didn't know that"
 from a passing annoyance into a counted, rankable backlog of what to source next.
 
+**A row closes when the KB gains a page that answers it** — delete the row and name it in
+the `log.md` entry of the ingest that filled it (§4.1 step 8). Nothing else closes a row;
+demand that is still unmet stays counted. A ledger that is only ever appended to stops
+ranking anything and is soon skipped, which costs the file its whole reason to exist.
+
 ### `rejections.md` — rejected drafts
 
 Newest first. Row format: `date | page | reason | rejected draft | status`.
@@ -577,10 +646,19 @@ Newest first. Row format: `date | page | reason | rejected draft | status`.
   not only in the session, and is fed to the next attempt at the same page. Store the
   rejected body with it (a path or an excerpt) so the next pass can see *what* was wrong,
   not merely *that* something was.
+- **Written by §4.1 step 11, read by §4.1 step 5.** Both halves are mandatory: a file nothing
+  writes cannot count to three, and a file nothing reads teaches the next pass nothing.
 - **Circuit breaker: after three rejections of the same page with no approval in between,
-  stop retrying.** Mark the row `escalated` and raise it with the human explicitly — adding
-  a row to whatever human-escalation list this KB keeps. Repeated failure is a signal to
-  escalate, not a licence to burn more attempts on the same misunderstanding.
+  stop retrying.** Set the row's `status` to `escalated`, say so to the human in the run
+  summary, and — because a session ends — carry it into the KB itself: the `escalated` row
+  is one of the three inputs of the `index-flags` block in `index.md` (§6, Generated
+  blocks), which is where this template keeps everything needing a human. Do not re-draft
+  that page until the human clears the row. Repeated failure is a signal to escalate, not a
+  licence to burn more attempts on the same misunderstanding.
+- **`status: resolved` means a later draft of that page was approved** — nothing else sets
+  it, and it is set at the moment of approval, on every `open` or `escalated` row for that
+  page. Approval is the only evidence that the misunderstanding is over; a row nobody
+  resolves makes the fourth honest attempt look like a fourth failure.
 
 ### `lint-ack.md` — acknowledged advisory findings
 
