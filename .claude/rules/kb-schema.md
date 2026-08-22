@@ -6,8 +6,8 @@ paths:
 # KB writing conventions
 
 Applies whenever you touch a file under `kb/`. Full schema, page templates (§3)
-and the Ingest / Query / Lint / Bootstrap workflows (§4) live in `kb/AGENTS.md` —
-read it before any Ingest, Lint, or Bootstrap run. This rule is the subset that
+and the Ingest / Query / Lint / Bootstrap / Maintain workflows (§4) live in
+`kb/AGENTS.md` — read it before any Ingest, Lint, Maintain or Bootstrap run. This rule is the subset that
 applies to *every* kb edit, so it doesn't have to be looked up each time.
 
 ## Naming and dates
@@ -31,12 +31,28 @@ Save screenshots/diagrams/scans to `kb/images/<descriptive_name>.<ext>` and
 reference as `![alt](../images/<name>.ext)`. **Never reference an image from
 `raw/` directly** — `raw/` is gitignored and prunable, so the link would rot.
 
+## Never destroy what a human wrote
+
+- **`kb/raw/` is immutable.** Never edit, rename, re-date or delete a source. A
+  correction is a new file next to the old one.
+- **Check `body_hash` before rewriting a page body.** Mismatch means a human edited
+  it — report `deferred: manual-edit` and offer a diff, never overwrite. An absent
+  hash means "never hashed", not "hand-edited". Re-sync the hash on every body you
+  do rewrite.
+- **Write only inside `<!-- kb:generated:start ... -->` blocks** in part-generated
+  files such as `index.md`. Everything outside them is human territory.
+- **A human correction needs a tombstone to survive** — check `alias_denials:`
+  before writing an alias, or the next pass silently re-attaches it.
+- **A name that doesn't earn a page goes to `kb/items.md`**, not into a stub page
+  and not into the bin.
+- **Quoting `raw/` verbatim is default-deny** — no `classification:`, no quote.
+
 ## Every edit that adds an entity
 
 1. Update `index.md` (one line per page, grouped by category, keep under 500 lines).
 2. Append to `log.md` — append-only, parseable prefix:
    `## [DD-MM-YYYY] <type> | <summary>` where type ∈ ingest · decision · lint ·
-   refactor · note.
+   maintain · refactor · note.
 3. `log.md` is written by parallel sessions too — **re-read it immediately before
    appending**, not at session start.
 
