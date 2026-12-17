@@ -17,5 +17,5 @@ N = the number given in $ARGUMENTS, default 20.
 
 Input: $ARGUMENTS
 
-Log tail:
-!`tail -60 "${CLAUDE_PROJECT_DIR:-.}/kb/log.md" 2>/dev/null || echo "(no log)"`
+Log head (newest first):
+!`head -80 "${CLAUDE_PROJECT_DIR:-.}/kb/log.md" 2>/dev/null || echo "(no log)"`

@@ -5,12 +5,13 @@ All durable context lives in `kb/`. Treat it as your long-term memory.
 
 ## Navigation
 - `kb/index.md` — master catalog; read first when searching for something
-- `kb/log.md` — chronological activity log; read to see recent changes
+- `kb/log.md` — chronological activity log, newest first; read to see recent changes
+- `kb/hitl.md` — everything blocked on me (decisions, personal actions); add a row whenever something starts waiting on me, and resolve rows with *what was decided*
 - `kb/items.md` — candidate ledger: weak refs, merge candidates, ambiguous mentions
 - `kb/gaps.md` — what the KB was asked and could not answer
 - `kb/AGENTS.md` — full schema and workflows (read on demand: ingest, query, lint, maintain, bootstrap)
 
-The ledgers (`items.md`, `gaps.md`, `rejections.md`, `lint-ack.md`) are agent-maintained working state, not wiki pages — never cite one as a source.
+The four ledgers (`items.md`, `gaps.md`, `rejections.md`, `lint-ack.md`) are agent-maintained working state, not wiki pages — never cite one as a source. `gaps.md` is unmet demand, not planned work; keep any to-do list separate from it.
 
 ## Core rules
 1. Before answering questions about people, clients, contracts, projects, or vendors — READ the relevant `kb/` file. Never hallucinate from memory.
@@ -20,9 +21,12 @@ The ledgers (`items.md`, `gaps.md`, `rejections.md`, `lint-ack.md`) are agent-ma
 5. Flag contradictions between sources — don't silently resolve them.
 6. When uncertain about a fact, `grep kb/` for the term. Don't guess.
 7. Prefer updating existing pages over creating new ones.
-8. **`kb/raw/` is immutable.** Never edit, rename, re-date or delete a source — a source you can rewrite is no longer evidence.
-9. **Never overwrite a hand-edited page — and never erase the evidence that it is one.** If a page's `body_hash` doesn't match its body, a human edited it: report `deferred: manual-edit` and offer a diff instead (AGENTS.md §4.1). Check the hash **before** editing, repairs included, and re-sync a hash only on a body you yourself just rewrote — re-syncing a pre-existing mismatch relabels the human's paragraph as agent content and the next ingest eats it. An absent hash means "never hashed", not "hand-edited".
+8. **`kb/raw/` is immutable.** Never edit, rename, re-date or delete a source — a source you can rewrite is no longer evidence. A correction is a new file next to the old one.
+9. **Never overwrite a hand-edited page — and never erase the evidence that it is one.** If a page's `body_hash` doesn't match its body, a human edited it: report `deferred: manual-edit` and offer a diff instead (AGENTS.md §4.1). Check the hash **before** editing, deterministic repairs included — a mismatch means `/maintain` skips that page entirely (§4.5) — and re-sync a hash only on a body you yourself just rewrote — re-syncing a pre-existing mismatch relabels the human's paragraph as agent content and the next ingest eats it. An absent hash means "never hashed", not "hand-edited".
 10. **A human correction outranks any extraction and needs a tombstone** (`alias_denials:`) — otherwise the next ingest silently re-applies what was removed.
+11. **A name that doesn't earn a page goes to `kb/items.md`**, never into a one-line stub page and never into the bin.
+12. **Every KB miss goes to `kb/gaps.md`, not only through `/brief`.** Whenever, in any session, the KB had no answer, or its answer turned out stale or wrong (I correct it), append or bump a row in `kb/gaps.md` (kinds and rules at the top of that file) in the same turn. A misreading of a page that was right is not a gap. If only the query skill writes gaps, the ledger goes quiet exactly when the KB is used most.
+13. **One place for state.** The state of a client, partner, vendor, project or person is written only in the `Status:` line of its KB page. Everything else points to it and never restates it: a `kb/hitl.md` row holds only the decision asked of me, a task tracker row holds the next action and its date plus a link to the page. When a task about an entity changes state anywhere (sent, paid, replied, waiting until a date, closed), update that page's `Status:` line (and timeline, if it has one) in the same turn; when the entity closes, close every open `kb/hitl.md` row about it in the same turn with "see [[page]]". Task trackers are not the source of truth for an entity's state; its page is.
 
 ## Quick commands (natural language triggers)
 - "file this [thing]" → Ingest workflow (AGENTS.md §4.1)

@@ -78,3 +78,7 @@ Agent-maintained working state, not wiki pages — never cited as a source (§6)
 - [[gaps.md]] — demand vs coverage: what the KB was asked and could not answer
 - [[rejections.md]] — rejected drafts and the reason, bound to the page
 - [[lint-ack.md]] — acknowledged advisory lint findings (display-only)
+
+## Waiting on the owner
+
+- [[hitl.md]] — everything blocked on a decision or a personal action of the owner (human-facing, newest first)

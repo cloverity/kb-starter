@@ -1,21 +1,23 @@
 # Log
 
-Append-only chronological record of everything that happened to this KB.
+Append-only chronological record of everything that happened to this KB, newest first.
 Maintained by the LLM — do not edit by hand.
 
 Format — every entry starts with a parseable header line:
 
 ```
-## [DD-MM-YYYY] <type> | <one-line summary>
+## [YYYY-MM-DDTHH:MM+HH:MM] <type> | <one-line summary>
 ```
 
-`<type>` is one of: `ingest` · `decision` · `lint` · `maintain` · `refactor` · `note`.
-Newest entries go at the top. Body lines are free-form, but ingest entries
-should carry `Source:`, `Touched:` and `Notes:`.
+The timestamp is ISO 8601 with the local UTC offset — take it from `date -Iminutes`.
+`<type>` is one of: `ingest` · `decision` · `lint` · `maintain` · `refactor` · `note` ·
+`bootstrap`. **Newest entries go at the top**, right below this block — never at the end
+of the file. Never edit or delete old entries. Body lines are free-form, but ingest
+entries should carry `Source:`, `Touched:` and `Notes:`.
 
 ---
 
-## [01-01-2026] note | KB initialized from kb-starter template
+## [2026-01-01T09:00+00:00] note | KB initialized from kb-starter template
 
 Source: —
 Touched: [[index.md]], [[log.md]]

@@ -18,7 +18,7 @@ Run every check in the §4.3 table and produce a structured report. Each check i
 5. **Orphan pages** (no backlinks from anywhere) — advisory
 6. **Broken `[[links]]`** (pointing to non-existent pages) — structural, auto-fixable
 7. **Missing cross-references** (entity mentioned by name but not linked) — advisory
-8. **Unsourced claims** (content with no `Sources:` section citing `[[raw/...]]`) — structural
+8. **Unsourced claims** (content with no `Sources` section — a session IS a source, §3.5) — structural
 9. **Data gaps** (e.g., `client.md` references contract page that doesn't exist) — structural, auto-fixable
 10. **Hand-edit drift** (`generated: agent`, the page **has** a `body_hash`, and it doesn't
     match the body) — structural. **A page with no `body_hash` is not a finding**: §3.0
@@ -78,7 +78,7 @@ Mark auto-fixable findings so `/maintain` can pick them up.
 
 Append to `kb/log.md`:
 ```
-## [DD-MM-YYYY] lint | <short count summary>
+## [YYYY-MM-DDTHH:MM+HH:MM] lint | <short count summary>
 Report: [[reports/YYYY-MM-DD_lint.md]]
 ```
 
