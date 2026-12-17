@@ -1,14 +1,16 @@
 # Gaps — demand vs coverage
 
 What the KB was asked and could not answer well. Written by the Query workflow
-(`kb/AGENTS.md` §4.2); described in §6.
+(`kb/AGENTS.md` §4.2) **and by any session** in which the KB had no answer, or its answer
+turned out stale or wrong (the owner corrected it); described in §6. A misreading of a
+page that was right is not a gap.
 
 Without this file the KB only learns what it does not know when someone happens to
 notice twice. With it, "the KB didn't have that" becomes a counted, rankable backlog
 of what to source next.
 
 Not the same axis as a work backlog: this tracks *demand the KB failed to meet*, not
-planned work.
+planned work. A row here becomes a task only when a human decides to go and source it.
 
 Three row kinds:
 
@@ -27,6 +29,7 @@ Rules:
   row — unmet demand stays counted. A ledger that only grows stops ranking anything and
   is soon skipped, which costs this file its entire purpose.
 - **Informational only. This file never blocks an answer** and never gates a workflow.
+- Advisory and regenerable; never cited as a source.
 - Feeds the "what the KB does not know" section of any periodic review or digest.
 - Dates: `DD-MM-YYYY`.
 

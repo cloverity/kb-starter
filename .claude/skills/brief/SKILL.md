@@ -1,6 +1,6 @@
 ---
 name: brief
-description: Query the KB about a person, client, contract, vendor, process, or decision. Read-only synthesis with citations. Follows kb/AGENTS.md §4.2.
+description: Query the KB about a person, client, contract, vendor, process, or decision. Synthesis with citations that also logs unmet demand to kb/gaps.md. Follows kb/AGENTS.md §4.2.
 argument-hint: "<topic — person, client, contract, vendor, or theme>"
 ---
 
@@ -16,11 +16,14 @@ Topic: $ARGUMENTS
 4. Synthesize with inline citations `[[kb/...]]`.
 5. **Flag gaps explicitly** — if the KB lacks information, say so. Do NOT fill from training data or web.
 6. **Log the demand in `kb/gaps.md`** — `zero-result` if the KB had nothing,
-   `single-source-demand` if the answer rested on a one-source page, `repeat-weak` if the
-   same question landed on a thin page again. Bump the count and `last asked` on an
-   existing row instead of duplicating it. Informational only — it never blocks the answer.
+   `single-source-demand` if the answer rested on a one-source page that keeps being asked
+   about, `repeat-weak` if the same question landed on a thin page again. Bump the count
+   and `last asked` on an existing row instead of duplicating it. Informational only — it
+   never blocks the answer. If I later correct the answer as stale or wrong, that is a gap
+   too: add or bump the row in the same turn.
 7. **Weigh a page by what its frontmatter and markers say about it**, and tell me: prefer
-   pages with more than one source, treat `sources: 0` stubs (§4.5 repair 3) as pointers
+   pages that aren't drafts or blocked on me (`kb/hitl.md`), prefer pages with more than
+   one source, treat `sources: 0` stubs (§4.5 repair 3) as pointers
    rather than evidence, and name every `sources: 1` page and every
    `<!-- kb-auto: single-source | unverified | contradicted | source-degraded -->` marker
    you relied on. A synthesis that hides how thin its inputs were gets trusted like a thick

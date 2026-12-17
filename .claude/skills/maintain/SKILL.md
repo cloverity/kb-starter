@@ -41,7 +41,8 @@ Recompute the body sha256 and compare it with `body_hash` **before** editing the
 5. Refresh the `index-flags` block in `kb/index.md` from its three declared inputs
    (AGENTS.md §6, Generated blocks): contracts renewing within 30 days, `rejections.md`
    rows with `status: escalated`, open contradictions from check 1. Write inside the
-   markers only. This is what makes lint check 4 resolvable by anyone at all.
+   markers only. This is what makes lint check 4 resolvable by anyone at all. It is a
+   machine-readable mirror — anything blocked on me still gets its row in `kb/hitl.md`.
 6. Drop `kb/lint-ack.md` rows whose target page no longer exists.
 
 ## Forbidden — every one of these needs a human
@@ -53,7 +54,8 @@ Recompute the body sha256 and compare it with `body_hash` **before** editing the
 - deciding or changing a `classification:`
 - touching anything under `kb/raw/`
 
-If a repair needs a decision, it is not a maintain repair. Leave it for `/lint` to report.
+If a repair needs a decision, it is not a maintain repair. Leave it for `/lint` to report,
+and if it is waiting on me, add a row to `kb/hitl.md`.
 
 ## Procedure
 
@@ -64,7 +66,7 @@ If a repair needs a decision, it is not a maintain repair. Leave it for `/lint` 
 3. **Dry run first:** list every intended change as a diff. Change nothing yet.
 4. Wait for my explicit "ok", then apply.
 5. Re-sync `body_hash` on the bodies **this run rewrote** — and only those.
-6. Append to `kb/log.md`: `## [DD-MM-YYYY] maintain | <n> repairs (<breakdown>)`.
+6. Append to `kb/log.md`: `## [YYYY-MM-DDTHH:MM+HH:MM] maintain | <n> repairs (<breakdown>)`.
 7. End with `git diff --stat`, plus the list of pages `deferred: manual-edit`. Wait for
    approval before committing.
 
